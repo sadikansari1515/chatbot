@@ -29,21 +29,18 @@ io.on("connection", (socket) => {
     /* ai-message */
 
     socket.on('ai-message', async (data) => {
-        console.log("Ai message received:", data);
+        console.log("Ai message received:", data); 
 
         chatHistory.push({
-            role: "user",
-            parts: [ { text: data } ]
+            type: "user_input",
+            content: [{ type: "text", text: data }]
         });
 
-        const mama = await generateResponse(chatHistory)
+        const {text, steps} = await generateResponse(chatHistory)
 
-        chatHistory.push({
-            role: "model",
-            parts: [ { text: mama } ]
-        });
+        chatHistory.push(...steps);
 
-        socket.emit("ai-message-response", mama)
+        socket.emit("ai-message-response", text)
 
     })
 
@@ -53,4 +50,4 @@ io.on("connection", (socket) => {
 
 httpServer.listen(3000, () => {
     console.log('Server is running on port 3000');
-})
+}) 
